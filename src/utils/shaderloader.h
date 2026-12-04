@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+// [From CS1230 labs] ShaderLoader (lab stencil): compile + link + error log.
 // Loads, compiles and links a vertex + fragment shader pair.
 // Paths can be Qt resource paths (":/resources/shaders/x.vert") or normal files.
 class ShaderLoader {

@@ -50,6 +50,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     QLabel *sunHelp = new QLabel("Or in the viewport: right-drag, or arrow keys (Shift = fine)");
     sunHelp->setWordWrap(true);
     shadow->addWidget(sunHelp);
+
+
     // Keep the sliders in sync when the sun is moved from the viewport.
     m_realtime->setSunMovedCallback([setAzimuth, setElevation]() {
         setAzimuth(settings.sunAzimuth);
@@ -106,7 +108,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     });
     side->addWidget(bloomBox);
 
-    // ---- Toon (Project 7) ----
+    // Toon
     QGroupBox *toonBox = new QGroupBox("Toon shading");
     QVBoxLayout *toon = new QVBoxLayout(toonBox);
     addSlider(toon, "Bands", 1, 6, settings.toonBands, 0,
@@ -168,6 +170,7 @@ void MainWindow::onSaveImage() {
     m_realtime->saveImage(path, int(m_realtime->width() * dpr), int(m_realtime->height() * dpr));
 }
 
+// [Adapted from Project 5 stencil] slider + spinbox pairs (the stencil's mainwindow pattern).
 std::function<void(float)> MainWindow::addSlider(QVBoxLayout *layout, const QString &label, float min, float max,
                                                  float value, int decimals, std::function<void(float)> onChange) {
     const int STEPS = 1000;

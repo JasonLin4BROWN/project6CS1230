@@ -18,6 +18,7 @@
 #include "tests/testcases.h"
 #include "utils/shaderloader.h"
 
+//From Project 5, particularly the movement and the such
 Realtime::Realtime(QWidget *parent)
     : QOpenGLWidget(parent)
 {
@@ -34,6 +35,7 @@ Realtime::Realtime(QWidget *parent)
     m_keyMap[Qt::Key_Space]   = false;
 }
 
+// Project 5 / CS1230 lab stencil finish(): GL cleanup on exit (our own objects added).
 void Realtime::finish() {
     killTimer(m_timer);
     this->makeCurrent();
@@ -54,13 +56,11 @@ void Realtime::finish() {
     this->doneCurrent();
 }
 
-// ============================================================================
-// Setup
-// ============================================================================
 
 void Realtime::initializeGL() {
     m_devicePixelRatio = this->devicePixelRatio();
 
+    // From Project 5 timer, GLEW init, depth test + back-face culling.
     m_timer = startTimer(1000/60);
     m_elapsedTimer.start();
 
@@ -81,8 +81,9 @@ void Realtime::initializeGL() {
     // Tells OpenGL to only draw the front face
     glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK);
+    // [end lab stencil]
 
-    // ---- Shaders ----
+    // ---- Shaders ---- ([From Lab] ShaderLoader::createShaderProgram usage)
     try {
         m_toonShader      = ShaderLoader::createShaderProgram(":/resources/shaders/toon.vert",
                                                               ":/resources/shaders/toon.frag");
@@ -114,6 +115,7 @@ void Realtime::initializeGL() {
     syncSettings(/*forceRegenerate=*/true);   // build the first scene
 }
 
+// [From Project 5] caching uniform locations once instead of every frame.
 void Realtime::cacheUniformLocations() {
     auto loc = [](GLuint prog, const std::string &name) { return glGetUniformLocation(prog, name.c_str()); };
 
@@ -282,6 +284,7 @@ void Realtime::renderFrame(GLuint targetFbo, int w, int h) {
 void Realtime::drawGeometry(const GeometryUniforms &u) {
     // ---- Planet (single mesh, vertices already in world space) ----
     const glm::mat4 model(1.f);
+    // [From Lab 10] normal matrix = inverse-transpose of the model matrix.
     const glm::mat3 normalMatrix = glm::inverse(glm::transpose(glm::mat3(model)));
     glUniform1i(u.instanced, 0);
     glUniformMatrix4fv(u.model, 1, GL_FALSE, &model[0][0]);
@@ -429,6 +432,7 @@ bool Realtime::saveImage(const QString &filePath, int w, int h) {
     if (!m_glReady || w <= 0 || h <= 0) return false;
     makeCurrent();
 
+    // [From Lab 11] FBO creation pattern (gen texture, attach, check completeness).
     // Offscreen LDR target (same idea as Lab 11's FBO, but with a color texture we read back).
     GLuint fbo = 0, tex = 0;
     glGenTextures(1, &tex);
@@ -527,6 +531,9 @@ glm::vec2 Realtime::toNdc(const glm::vec2 &p) const {
     return glm::vec2((2.f * p.x - width()) / s, (height() - 2.f * p.y) / s);
 }
 
+// [From Project 5 / CS1230 lab stencil] key/mouse/timer event handlers (m_keyMap,
+// m_mouseDown, m_prev_mouse_pos, deltaTime from m_elapsedTimer). Sun controls,
+// arcball and debug keys are our own additions.
 void Realtime::keyPressEvent(QKeyEvent *event) {
     // Arrow keys move the sun (5 deg per press, Shift = 1 deg). Auto-repeat is fine here: hold to sweep.
     const float step = event->modifiers().testFlag(Qt::ShiftModifier) ? 1.f : 5.f;
@@ -598,6 +605,7 @@ void Realtime::wheelEvent(QWheelEvent *event) {
     update();
 }
 
+// [From Project 5 / CS1230 lab stencil] timerEvent: deltaTime + WASD/Space/Ctrl movement.
 void Realtime::timerEvent(QTimerEvent *event) {
     (void)event;
     int elapsedms   = m_elapsedTimer.elapsed();

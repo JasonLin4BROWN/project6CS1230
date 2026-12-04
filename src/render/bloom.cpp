@@ -14,6 +14,7 @@ void Bloom::init(int width, int height, int mipCount) {
     createMips();
 }
 
+//interestingly enough this is from call of duty, advance warfare
 void Bloom::createMips() {
     glm::ivec2 size(std::max(1, m_width / 2), std::max(1, m_height / 2));
     for (int i = 0; i < m_mipCount; ++i) {
@@ -21,7 +22,7 @@ void Bloom::createMips() {
         mip.size = size;
         glGenTextures(1, &mip.tex);
         glBindTexture(GL_TEXTURE_2D, mip.tex);
-        // R11G11B10F is the classic bloom format: HDR, half the memory of RGBA16F.
+
         glTexImage2D(GL_TEXTURE_2D, 0, GL_R11F_G11F_B10F, size.x, size.y, 0, GL_RGB, GL_FLOAT, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -35,6 +36,7 @@ void Bloom::createMips() {
     glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_mips[0].tex, 0);
     GLenum buf = GL_COLOR_ATTACHMENT0;
+
     glDrawBuffers(1, &buf);
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         std::cerr << "[Bloom] framebuffer incomplete!" << std::endl;
@@ -92,7 +94,7 @@ GLuint Bloom::render(GLuint hdrSceneTexture, const Params &p, const FullscreenQu
         srcSize = mip.size;
     }
 
-    // ---------- Upsample chain (energy-conserving lerp) ----------
+    //Upsample chain (energy-conserving lerp)
     // dst = src * scatter + dst * (1 - scatter)   ==   mix(down[i-1], up(mip[i]), scatter)
     // Per-level weights are (1-s), s(1-s), s^2(1-s), ..., s^(N-1): they sum to exactly 1.
     glUseProgram(m_upShader);

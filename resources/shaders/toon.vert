@@ -27,6 +27,7 @@ void main() {
     mat4 model = u_instanced ? a_instanceModel : u_model;
     vec4 tint  = u_instanced ? a_instanceTint  : vec4(1.0, 1.0, 1.0, 0.0);
 
+    // [From Lab 10] inverse-transpose normal matrix.
     // Props are scaled non-uniformly (tall cylinders, flat cones), so normals need
     // the inverse-transpose (Lab 10 / Project 5). Per-instance, so it is done here.
     mat3 normalMatrix = u_instanced ? transpose(inverse(mat3(model))) : u_normalMatrix;

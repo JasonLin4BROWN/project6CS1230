@@ -1,6 +1,8 @@
 #include "mesh.h"
 #include <cstddef>
 
+// [From Lab 8 / Project 5] VAO + VBO setup: glGen*, glBufferData, glVertexAttribPointer.
+// (EBO and the extra color/emissive attributes are our own.)
 void Mesh::upload(const std::vector<Vertex> &vertices, const std::vector<GLuint> &indices) {
     if (!m_vao) {
         glGenVertexArrays(1, &m_vao);
@@ -18,11 +20,14 @@ void Mesh::upload(const std::vector<Vertex> &vertices, const std::vector<GLuint>
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(GLuint), indices.data(), GL_STATIC_DRAW);
 
     const GLsizei stride = sizeof(Vertex);
+
+
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)offsetof(Vertex, position));
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (void *)offsetof(Vertex, normal));
     glEnableVertexAttribArray(2);
+
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, stride, (void *)offsetof(Vertex, color));
     glEnableVertexAttribArray(3);
     glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, stride, (void *)offsetof(Vertex, emissive));

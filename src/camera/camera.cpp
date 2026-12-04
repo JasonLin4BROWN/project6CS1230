@@ -11,7 +11,6 @@ const float MAX_PITCH = glm::radians(89.f);
 
 Camera::Camera() {}
 
-// ================= Projection =================
 
 void Camera::setAspectRatio(float aspect) { m_aspect = aspect; }
 void Camera::setFovY(float fovYRadians)   { m_fovY = fovYRadians; }
@@ -21,7 +20,6 @@ glm::mat4 Camera::getProjectionMatrix() const {
     return glm::perspective(m_fovY, m_aspect, m_near, m_far);
 }
 
-// ================= View / queries =================
 
 glm::vec3 Camera::fpForward() const {
     // yaw = 0, pitch = 0  ->  (0, 0, -1)
@@ -84,8 +82,7 @@ void Camera::toggleMode() {
     setMode(m_mode == CameraMode::Orbit ? CameraMode::FirstPerson : CameraMode::Orbit);
 }
 
-// ================= Orbit =================
-
+//orbiting
 void Camera::setOrbitTarget(const glm::vec3 &target) { m_target = target; }
 
 void Camera::setOrbitDistance(float distance) {
@@ -104,7 +101,6 @@ void Camera::setOrbitAngles(float yawRadians, float pitchRadians) {
                                 glm::angleAxis(-pitchRadians, glm::vec3(1.f, 0.f, 0.f)));
 }
 
-// Shoemake arcball: map a 2D point onto a unit hemisphere facing the viewer.
 glm::vec3 Camera::projectToArcball(const glm::vec2 &ndc) {
     float d2 = glm::dot(ndc, ndc);
     if (d2 <= 1.f) return glm::vec3(ndc, std::sqrt(1.f - d2));
@@ -120,11 +116,11 @@ void Camera::arcballRotate(const glm::vec2 &prevNdc, const glm::vec2 &currNdc) {
     float len = glm::length(axis);
     if (len < 1e-6f) return;
 
-    float angle = std::acos(glm::clamp(glm::dot(p0, p1), -1.f, 1.f)) * 2.f; // 2x feels better
-    glm::quat objectRot = glm::angleAxis(angle, axis / len);
+    float angle = std::acos(glm::clamp(glm::dot(p0, p1), -1.f, 1.f)) * 2.f;
+    glm::quat objectRot = glm::angleAxis(angle, axis / len) * 2.f;
 
     // Rotating the object by q (camera space) == rotating the camera by q^-1.
-    m_orbitRot = glm::normalize(m_orbitRot * glm::inverse(objectRot));
+    m_orbitRot = glm::normalize(2.f * m_orbitRot * glm::inverse(objectRot));
 }
 
 void Camera::zoom(float wheelSteps) {
@@ -137,12 +133,13 @@ void Camera::zoom(float wheelSteps) {
 
 void Camera::autoSpin(float deltaTime, float radiansPerSecond) {
     if (m_mode != CameraMode::Orbit) return;
-    glm::quat spin = glm::angleAxis(radiansPerSecond * deltaTime, WORLD_UP);
+    glm::quat spin = glm::angleAxis(radiansPerSecond * deltaTime * 3.f, WORLD_UP);
     m_orbitRot = glm::normalize(spin * m_orbitRot);   // spin about world up
 }
 
-// ================= First person =================
 
+
+//fps
 void Camera::moveLocal(const glm::vec3 &localDir, float deltaTime) {
     if (m_mode != CameraMode::FirstPerson) return;
     if (glm::length(localDir) < 1e-6f) return;
@@ -152,8 +149,6 @@ void Camera::moveLocal(const glm::vec3 &localDir, float deltaTime) {
     glm::vec3 move = r * localDir.x + WORLD_UP * localDir.y + f * localDir.z;
     m_fpPos += glm::normalize(move) * m_moveSpeed * deltaTime;
 
-    // TODO (stretch): "gravity" mode – replace WORLD_UP with the asteroid
-    // surface normal under the player and clamp height to r(dir) + eyeHeight.
 }
 
 void Camera::mouseLook(float dxPixels, float dyPixels) {

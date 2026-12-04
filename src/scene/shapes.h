@@ -1,5 +1,6 @@
 #pragma once
 
+// [From Lab 8 / Project 5] tessellation of Sphere/Cube/Cylinder/Cone/Triangle.
 // Unit primitives, ported from Lab 8 / Project 5 (shapes.h) so the geometry
 // conventions match the rest of the course:
 //   Sphere   radius 0.5                     p1 = latitude bands (min 2), p2 = longitude wedges (min 3)

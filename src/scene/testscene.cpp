@@ -43,7 +43,7 @@ glm::mat4 standOnSphere(Rng &rng, const glm::vec3 &dir, float radius, float widt
     glm::vec3 helper = std::abs(up.y) < 0.9f ? glm::vec3(0, 1, 0) : glm::vec3(1, 0, 0);
     glm::vec3 right  = glm::normalize(glm::cross(helper, up));
     glm::vec3 fwd    = glm::cross(right, up);
-    float yaw = randf(rng, 0.f, glm::two_pi<float>());
+    float yaw = 2* randf(rng, 0.f, glm::two_pi<float>());
     glm::vec3 r2 = right * std::cos(yaw) + fwd * std::sin(yaw);
     glm::vec3 f2 = glm::cross(r2, up);
 
@@ -67,9 +67,7 @@ const glm::vec3 kLightPalette[] = {
     { 0.30f, 1.00f, 0.90f }, { 1.00f, 1.00f, 1.00f },
 };
 
-} // namespace
-
-// ============================================================================
+}
 
 void TestScene::buildMeshes(int p1, int p2) {
     std::vector<Vertex> v;
@@ -122,15 +120,6 @@ void TestScene::generate(const Params &params) {
         inst.model = standOnSphere(rng, dir, R, width, height);
         inst.tint  = glm::vec4(kPropPalette[std::uniform_int_distribution<int>(0, paletteSize - 1)(rng)], 0.f);
         instances[type].push_back(inst);
-    }
-
-    // ---------------- Triangles (lab 8 triangle, standing up like fins) ----------------
-    for (int i = 0; i < std::max(0, params.triangleCount); ++i) {
-        glm::vec3 dir = spacedDir(rng, used, 0.12f);
-        Instance inst;
-        inst.model = standOnSphere(rng, dir, R, randf(rng, 0.15f, 0.3f), randf(rng, 0.2f, 0.4f));
-        inst.tint  = glm::vec4(kPropPalette[std::uniform_int_distribution<int>(0, paletteSize - 1)(rng)], 0.f);
-        instances[int(PrimitiveType::Triangle)].push_back(inst);
     }
 
     for (int t = 0; t < kPrimTypes; ++t) m_props[t].setInstances(instances[t]);

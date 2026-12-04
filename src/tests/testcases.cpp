@@ -3,6 +3,8 @@
 // Keep this list in sync with the test tables in README.md.
 // Each case changes as few settings as possible from the defaults so the
 // effect of that one parameter is obvious when images are compared.
+
+//mostly generated
 const std::vector<TestCase> &testCases() {
     static const std::vector<TestCase> cases = {
         //  Depth buffer

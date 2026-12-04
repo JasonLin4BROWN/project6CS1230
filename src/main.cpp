@@ -7,6 +7,8 @@
 #include <iostream>
 
 int main(int argc, char *argv[]) {
+    // [From Project 5 / CS1230 lab stencil] QSurfaceFormat setup, QApplication, MainWindow.
+    // The --render-tests option below is our own.
     // Must be set BEFORE QApplication is created.
     // OpenGL 4.1 core = the highest version macOS supports.
     QSurfaceFormat fmt;

@@ -16,6 +16,8 @@ GLuint makeTexture(GLint internalFormat, GLenum format, GLenum type, int w, int 
 }
 }
 
+// [From Lab 11] FBO setup (gen framebuffer, attach textures, completeness check).
+// Differences: depth is a texture (not a renderbuffer) and there are 2 color attachments (MRT).
 void SceneTarget::init(int width, int height) {
     m_width = width; m_height = height;
     glGenFramebuffers(1, &m_fbo);
@@ -70,7 +72,7 @@ void SceneTarget::bind() const {
 
 void SceneTarget::clear() const {
     // Background = deep space color in HDR (index 0), normals cleared to 0 (index 1).
-    const GLfloat bg[4]     = { 0.02f, 0.01f, 0.05f, 1.f };
+    const GLfloat bg[4]     = { 0.002f, 0.001f, 0.05f, 1.f };
     const GLfloat zero[4]   = { 0.f, 0.f, 0.f, 0.f };
     const GLfloat one       = 1.f;
     glClearBufferfv(GL_COLOR, 0, bg);

@@ -1,7 +1,4 @@
 #version 330 core
-// Final composite + debug views.
-// Order: scene + bloom -> exposure -> tonemap -> gamma.
-// (Chobe's post-processing - outlines, color grading - plugs in here for Project 7.)
 in vec2 v_uv;
 out vec4 fragColor;
 
@@ -12,7 +9,7 @@ uniform sampler2D u_normal;
 uniform sampler2D u_shadowMap;
 
 uniform bool  u_bloomEnabled;
-uniform float u_bloomStrength;  // ~0.04 - 0.3
+uniform float u_bloomStrength;
 uniform float u_exposure;       // ~1.0
 uniform int   u_tonemapper;     // 0 = ACES, 1 = Reinhard
 uniform int   u_debugView;      // 0 final, 1 depth, 2 normals, 3 bloom, 4 shadow map

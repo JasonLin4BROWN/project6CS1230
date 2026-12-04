@@ -15,6 +15,7 @@ uniform vec3 u_lightDir;          // direction light travels (sun -> scene), nor
 uniform vec3 u_lightColor;
 uniform vec3 u_ambientColor;
 
+// [From Project 5] point light struct.
 // Point lights (same struct + attenuation formula as Project 5's default.frag).
 // They light the scene but do not cast shadows; only the sun has a shadow map.
 const int MAX_LIGHTS = 8;         // must match TestScene::kMaxLights
@@ -75,6 +76,7 @@ float toonRamp(float x) {
     return clamp(band / bands, 0.0, 1.0);
 }
 
+// [From Project 5] point-light distance attenuation min(1, 1/(c1 + c2 d + c3 d^2)).
 float distanceAttenuation(vec3 c, float d) {
     // max() guards against all-zero coefficients (division by zero)
     return min(1.0, 1.0 / max(c.x + c.y * d + c.z * d * d, 1e-6));
