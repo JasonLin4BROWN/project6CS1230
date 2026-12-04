@@ -10,8 +10,8 @@
 
 ## Test scene
 - **Primitives**: random cubes, cones, cylinders and spheres standing on the surface (random size, yaw and palette color).
-- **Triangles**: the Lab 8 triangle, double-sided, standing up like fins. They test thin geometry in the shadow map.
-- **Point lights**: up to 8 colored lights hovering 0.35 above the surface. Each is drawn as a small emissive sphere so it feeds the bloom pass, and lights the planet with Project 5's attenuation `min(1, 1/(c1 + c2·d + c3·d²))`.
+- Point lights: up to 8 colored lights hovering 0.35 above the surface. Each is drawn as a small emissive sphere so it feeds the bloom pass, and lights the planet with attenuation.
+- aya
 
 
 ## Output Comparison (thanks claude)
@@ -77,14 +77,15 @@
 | `scene_lights_8` | `lightCount = 8` | 8 point lights (the maximum). | ![scene_lights_8](student_outputs/project6/scene_lights_8.png) |
 | `scene_empty` | `primitiveCount = 0`, `triangleCount = 0`, `lightCount = 0` | Edge case: bare sphere, no props and no point lights. | ![scene_empty](student_outputs/project6/scene_empty.png) |
 
+
 ## Design Choices
 
-**Depth buffer.** The scene FBO stores depth in a `GL_DEPTH_COMPONENT24` *texture* (not a renderbuffer as in Lab 11), so later
+**Depth buffer.** The scene FBO stores depth in a `GL_DEPTH_COMPONENT24` texture (not a renderbuffer as in Lab 11), so later
 passes can sample it. Debug view 1 linearizes it with the camera's near/far and remaps `[near, far] → [0, 1]`.
 The same pass writes view-space normals to a second color attachment (MRT), which the Project 7 outlines will use.
 
 **Bloom.** Uses the Call of Duty: Advanced Warfare downsample/upsample chain from LearnOpenGL's "Physically Based Bloom".
-- *The over-strength bug:* the old upsample used `glBlendFunc(GL_ONE, GL_ONE)`, adding every level onto a mip that already held
+- The over-strength bug: the old upsample used `glBlendFunc(GL_ONE, GL_ONE)`, adding every level onto a mip that already held
   its own downsample. mip0 ended up being the sum of all 6 levels (≈ 6× the thresholded energy), and the composite then
   added that on top of the scene again. The upsample now blends with `GL_CONSTANT_ALPHA` so that
   `mip[i-1] = mix(mip[i-1], up(mip[i]), scatter)`. The per-level weights `(1-s), s(1-s), …, s^(N-1)` sum to exactly 1, so the
@@ -94,7 +95,7 @@ The same pass writes view-space normals to a second color attachment (MRT), whic
 
 **Shadow mapping.** Directional sun, orthographic light frustum fitted to the scene's bounding sphere (stable, no shimmering
 as the camera moves). Lookups use a slope-scaled bias plus (2r+1)² PCF.
-- Front faces are culled in the shadow pass by default. The map then stores the *back* faces, which removes acne on lit
+- Front faces are culled in the shadow pass by default. The map then stores the back faces, which removes acne on lit
   surfaces even with zero bias (compare `shadow_acne`, `shadow_acne_fixed_by_bias` and `shadow_acne_fixed_by_culling`).
 - A fragment whose geometric (faceted) normal, from `dFdx/dFdy`, points away from the sun is in shadow by definition and
   skips the lookup. Without this, low-poly spheres showed hatching along the terminator (`shadow_lowpoly_planet`).
@@ -103,16 +104,11 @@ as the camera moves). Lookups use a slope-scaled bias plus (2r+1)² PCF.
   The light frustum is refitted every frame, and the sun is drawn as an HDR disc in the sky (a fullscreen pass that
   unprojects each pixel's view ray), so you can see where the light comes from and the disc blooms.
 
-**Code structure (following the labs / Project 5).** Vendored `glm/` + `glew/` and a lab-style `CMakeLists.txt` replace the
-old FetchContent download. Uniform locations are cached once (`cacheUniformLocations`, as in Project 5) instead of being looked up
-every frame. Primitive tessellation is the Project 5 `MeshBuilder` / Lab 8 shapes. Normals of non-uniformly scaled props use the
-inverse-transpose (Lab 10). Input handling picks up the Project 5 fixes: auto-repeat key releases are ignored, keys reset on
-focus loss, and Cmd/Ctrl both work on macOS.
-
 ## Collaboration/References
 
-- LearnOpenGL:
-- CS1230 Labs 8–11 and Project 5 (shapes, VAO/VBO, Phong, FBOs, ShaderLoader).
-- Claude (Anthropic) assisted with restructuring the code to match the labs, fixing the bloom box, and with the test cases. 
+- Claude (Anthropic) assisted with restructuring the code to match the labs, fixing the bloom box, and with the test cases. As well as structures: Shadow mapping, bloom, depth buffer. 
+- The rest of it is from CS1230 Labs 8–11 and Project 5 Realtime: shapes, VAO/VBO, Phong, FBOs, ShaderLoader + LearnOpenGL. 
+
+
 
 ## Known Bugs
